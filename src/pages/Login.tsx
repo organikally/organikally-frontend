@@ -29,7 +29,7 @@ export function Login() {
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-card bg-yellow shadow-oil">
               <span className="wordmark text-3xl text-ink">O</span>
             </div>
-            <h1 className="wordmark text-3xl text-paper">Organikaly</h1>
+            <h1 className="wordmark text-3xl text-paper">Organikally</h1>
             <p className="mt-1 text-sm text-paper/70">Field Sales</p>
           </div>
 

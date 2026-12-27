@@ -51,10 +51,10 @@ export function Privacy() {
         </Card>
 
         <p className="px-1 text-sm leading-relaxed text-ink-muted">
-          This app is used by Organikaly field reps to onboard shops and book
+          This app is used by Organikally field reps to onboard shops and book
           orders. Here's exactly what it collects, why, and how long we keep it.
-          Organikaly is operated by{' '}
-          <Todo>[ORGANIKALY LEGAL ENTITY — to be completed]</Todo>
+          Organikally is operated by{' '}
+          <Todo>[ORGANIKALLY LEGAL ENTITY — to be completed]</Todo>
           {' '}(FSSAI licence{' '}
           <Todo>[FSSAI LICENCE NO. — to be completed]</Todo>).
         </p>
@@ -103,7 +103,7 @@ export function Privacy() {
         <Section title="How long we keep it">
           <p>
             Shop and order records are kept for as long as the shop is an active
-            Organikaly customer and for the period we're required to retain
+            Organikally customer and for the period we're required to retain
             business and tax records afterwards. Visit location and photos are
             kept to verify field activity and then removed on the schedule set
             out in our retention policy —{' '}
