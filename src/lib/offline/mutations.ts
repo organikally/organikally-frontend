@@ -32,6 +32,7 @@ import {
   type QueuedPhoto,
 } from './db';
 import { PHOTO_TOKEN_PREFIX, syncEngine } from './sync';
+import { serverTime } from '../format';
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -184,7 +185,7 @@ export async function enqueueCheckOut(
     const durationMin = local.check_in
       ? Math.round(
           ((new Date(ts).getTime() -
-            new Date(local.check_in.timestamp).getTime()) /
+            serverTime(local.check_in.timestamp).getTime()) /
             60000) *
             10,
         ) / 10

@@ -19,9 +19,14 @@ export function inrCompact(amount: number | null | undefined): string {
   }).format(v);
 }
 
+/** A time from the server. One without a zone is UTC: read as local time it would be 5½ hours off in India. */
+export function serverTime(iso: string): Date {
+  return new Date(/T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(iso) ? `${iso}Z` : iso);
+}
+
 export function fmtDate(iso?: string | null): string {
   if (!iso) return '-';
-  const d = new Date(iso);
+  const d = serverTime(iso);
   if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -32,7 +37,7 @@ export function fmtDate(iso?: string | null): string {
 
 export function fmtTime(iso?: string | null): string {
   if (!iso) return '-';
-  const d = new Date(iso);
+  const d = serverTime(iso);
   if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleTimeString('en-IN', {
     hour: '2-digit',
@@ -47,7 +52,7 @@ export function fmtDateTime(iso?: string | null): string {
 
 export function relativeTime(iso?: string | null): string {
   if (!iso) return '-';
-  const d = new Date(iso).getTime();
+  const d = serverTime(iso).getTime();
   if (Number.isNaN(d)) return '-';
   const diff = Date.now() - d;
   const min = Math.round(diff / 60000);
