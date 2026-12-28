@@ -11,6 +11,7 @@ import {
   deleteMutation,
   getPhoto,
   getSendableMutations,
+  requeueUnfinished,
   pendingMutationCount,
   pendingPhotos,
   replaceOptimisticEntity,
@@ -111,8 +112,10 @@ class SyncEngine {
     window.addEventListener('online', this.onOnline);
     window.addEventListener('offline', this.onOffline);
     this.timer = setInterval(() => void this.sync(), 30_000);
-    void this.refreshCounts();
-    void this.sync();
+    // The app may have been closed in the middle of sending.
+    void requeueUnfinished()
+      .then(() => this.refreshCounts())
+      .then(() => this.sync());
   }
 
   stop(): void {
@@ -307,13 +310,8 @@ class SyncEngine {
 
       this.emit({ lastSyncAt: new Date().toISOString(), lastError: null });
     } catch (e) {
-      // Roll any 'syncing' rows back to pending so they retry (queue preserved).
-      const stuck = await getSendableMutations(Number.MAX_SAFE_INTEGER);
-      for (const m of stuck) {
-        if (m.status === 'syncing') {
-          await updateMutation(m.client_uuid, { status: 'pending' });
-        }
-      }
+      // Whatever was on its way when this failed goes back in the queue.
+      await requeueUnfinished();
 
       if (isAuthError(e)) {
         // Token expired and there's no refresh token: stop draining and hand

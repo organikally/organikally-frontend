@@ -2,11 +2,12 @@
 // fallback) via the bridge; user profile is kept in memory + IndexedDB kv.
 
 import { create } from 'zustand';
-import { api, setAuthToken } from '@/lib/api/client';
+import { api, ApiError, setAuthToken } from '@/lib/api/client';
 import { bridge, AUTH_TOKEN_KEY } from '@/lib/bridge/client';
 import { kvGet, kvSet, clearAll, purgeApiCaches } from '@/lib/offline/db';
 import { runBootstrap } from '@/lib/offline/bootstrap';
 import { syncEngine } from '@/lib/offline/sync';
+import { queryClient } from '@/lib/queryClient';
 import { registerPushToken } from '@/lib/push/registerPush';
 import type { User } from '@/types/models';
 
@@ -71,8 +72,10 @@ export const useSession = create<SessionState>((set) => ({
           await kvSet('user', user);
           set({ user, token });
           void runBootstrap().catch(() => {});
-        } catch {
-          // token invalid/expired and online → drop session
+        } catch (e) {
+          // Only a clear "no" ends the session. A weak line or a restarting server does not:
+          // the rep keeps working from the copy on the phone.
+          if (!(e instanceof ApiError) || (e.status !== 401 && e.status !== 403)) return;
           await bridge.secureDelete(TOKEN_KEY);
           setAuthToken(null);
           set({ user: null, token: null });
@@ -93,6 +96,7 @@ export const useSession = create<SessionState>((set) => ({
       // Also purge the SW's cached API responses so the next rep on a shared
       // device doesn't see the previous rep's outlets/orders/visits.
       await purgeApiCaches();
+      queryClient.clear();
       set({ user: null, token: null });
     }
   },

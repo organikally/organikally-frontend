@@ -1,23 +1,13 @@
 import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { router } from './router';
 import { ToastHost } from '@/components/ui/Toast';
 import { useSession } from '@/stores/session';
 import { useVisitFlow } from '@/stores/visitFlow';
 import { syncEngine } from '@/lib/offline/sync';
+import { queryClient } from '@/lib/queryClient';
 import { registerServiceWorker } from '@/lib/offline/registerSW';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-      // Offline-first: never throw away cached data on error.
-      gcTime: 1000 * 60 * 60 * 24,
-    },
-  },
-});
 
 export function App() {
   const restore = useSession((s) => s.restore);
@@ -29,11 +19,22 @@ export function App() {
     syncEngine.onAuthError(() => {
       void useSession.getState().sessionExpired();
     });
+    // Sent work gets its real number and status from the server, so lists are read again.
+    let lastSync = syncEngine.getState().lastSyncAt;
+    const stopListening = syncEngine.subscribe(() => {
+      const { lastSyncAt } = syncEngine.getState();
+      if (lastSyncAt === lastSync) return;
+      lastSync = lastSyncAt;
+      void queryClient.invalidateQueries();
+    });
     void restore();
     void hydrateVisit();
     syncEngine.start();
     void registerServiceWorker();
-    return () => syncEngine.stop();
+    return () => {
+      stopListening();
+      syncEngine.stop();
+    };
   }, [restore, hydrateVisit]);
 
   return (

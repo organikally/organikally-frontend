@@ -39,6 +39,7 @@ export function SyncStatus() {
   const [muts, setMuts] = useState<QueuedMutation[]>([]);
   const [photos, setPhotos] = useState<QueuedPhoto[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [sure, setSure] = useState(false);
 
   const load = useCallback(async () => {
     setMuts(await listMutations());
@@ -222,11 +223,16 @@ export function SyncStatus() {
             className="mt-3 !border-danger !text-danger"
             leftIcon={<LogoutIcon className="h-4 w-4" />}
             onClick={async () => {
+              // Signing out empties this phone, unsent work included.
+              if (state.pending > 0 && !sure) {
+                setSure(true);
+                return;
+              }
               await logout();
               nav('/login', { replace: true });
             }}
           >
-            Sign out
+            {sure ? `Sign out and lose ${state.pending} unsent` : 'Sign out'}
           </Button>
         </Card>
       </div>

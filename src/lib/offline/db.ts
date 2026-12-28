@@ -129,7 +129,7 @@ export function getDB(): Promise<IDBPDatabase<OrgkDB>> {
   return dbPromise;
 }
 
-// ---- KV (config, server_time, last sync) ----
+// ---- KV (config, last sync) ----
 
 export async function kvSet(key: string, value: unknown): Promise<void> {
   const db = await getDB();
@@ -179,6 +179,19 @@ export async function getSendableMutations(now = Date.now()): Promise<
       (m.status === 'pending' || m.status === 'error') &&
       m.next_attempt_at <= now,
   );
+}
+
+/**
+ * Work that was being sent when the line dropped or the app was closed goes back in the queue.
+ * Sending it twice is safe: every job carries a key the server recognises.
+ */
+export async function requeueUnfinished(): Promise<void> {
+  for (const m of await listMutations()) {
+    if (m.status === 'syncing') await updateMutation(m.client_uuid, { status: 'pending' });
+  }
+  for (const p of await listPhotos()) {
+    if (p.status === 'uploading') await updatePhoto(p.id, { status: 'pending' });
+  }
 }
 
 export async function updateMutation(

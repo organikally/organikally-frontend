@@ -61,6 +61,10 @@ export function getAuthToken(): string | null {
   return authToken;
 }
 
+// On a weak line a request can hang for minutes. Giving up lets the offline copy take over.
+const ANSWER_LIMIT_MS = 25_000;
+const UPLOAD_LIMIT_MS = 90_000;
+
 interface RequestOpts {
   method?: string;
   body?: unknown;
@@ -110,7 +114,7 @@ export async function request<T>(
       method: opts.method ?? (opts.body || opts.form ? 'POST' : 'GET'),
       headers,
       body,
-      signal: opts.signal,
+      signal: opts.signal ?? AbortSignal.timeout(opts.form ? UPLOAD_LIMIT_MS : ANSWER_LIMIT_MS),
     });
   } catch (e) {
     // Network failure — distinguish from HTTP errors for the offline layer.

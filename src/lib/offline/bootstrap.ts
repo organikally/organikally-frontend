@@ -34,8 +34,8 @@ export async function runBootstrap(): Promise<void> {
   const routeIds =
     rt?.outlet_ids ?? routeOutlets.map((o) => o.id);
   await kvSet(TODAY_ROUTE_IDS_KEY, routeIds);
-  await kvSet('server_time', data.server_time);
-  await kvSet(LAST_BOOTSTRAP_KEY, new Date().toISOString());
+  // The server's own time, not the phone's: a phone whose clock runs ahead would skip changes.
+  await kvSet(LAST_BOOTSTRAP_KEY, data.server_time);
 }
 
 export async function getTodayRouteOutletIds(): Promise<string[]> {
