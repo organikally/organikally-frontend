@@ -1,6 +1,6 @@
-# Organikaly Field App
+# Organikally Field App
 
-Offline-first, mobile-first field-sales app for Organikaly's door-to-door reps.
+Offline-first, mobile-first field-sales app for Organikally's door-to-door reps.
 Runs identically in a plain browser and inside the Expo WebView shell. Built to
 the cross-repo `CONTRACT.md` (API shapes, enums, brand tokens, sync protocol).
 
